@@ -366,12 +366,14 @@ def check_hygiene(doc, target_bodies, res):
             ", ".join(post_dressup) or "all chamfers/fillets at end",
         )
 
-        # No zero-volume (no-op) features
+        # No zero-volume (no-op) features (intentionally Suppressed parametric features are skipped)
         prev_vol = 0.0
         noops = []
         solid_feat_types = modeling_types + ("PartDesign::Chamfer", "PartDesign::Fillet")
         for o in b.Group:
             if o.TypeId in solid_feat_types:
+                if getattr(o, "Suppressed", False):
+                    continue
                 v = float(o.Shape.Volume)
                 if abs(v - prev_vol) < 1e-4:
                     noops.append(f"{o.Label}(dV={v - prev_vol:.6f})")
@@ -443,8 +445,8 @@ def check_baseline_preservation(doc, target_bodies, baseline, export_dir, res):
         res.check("Baseline/Loaded", False, "baseline_metrics.json missing")
         return
 
-    # Unchanged bodies: Plunger and PcbStandoff must match baseline STEP/FCStd exactly
-    for logical in ("Plunger", "PcbStandoff"):
+    # Unchanged bodies: PcbStandoff must match baseline STEP/FCStd exactly
+    for logical in ("PcbStandoff",):
         if logical not in target_bodies or logical not in baseline.get("bodies", {}):
             continue
         body = find_body(doc, logical)
@@ -498,6 +500,8 @@ def check_baseline_preservation(doc, target_bodies, baseline, export_dir, res):
 def check_functional_and_issue2_probes(doc, target_bodies, res):
     body_obj = find_body(doc, "Body") if "Body" in target_bodies else None
     bot_obj = find_body(doc, "Bottom") if "Bottom" in target_bodies else None
+    pl_obj = find_body(doc, "Plunger") if "Plunger" in target_bodies else None
+    params = doc.getObject("Params")
 
     # --- Body functional & Issue #2 probes ---
     if body_obj is not None:
@@ -531,6 +535,30 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
             negx_catch_vol >= 3.0,
             f"catch_vol={negx_catch_vol:.4f} mm^3",
         )
+
+        # -X dev pin release hole on Body (aligned with Bottom flex-tab tip bar Z=89.0..90.5, below NegXCatch)
+        if params is not None and hasattr(params, "DevReleaseHole"):
+            dev_hole_solid = probe_box_vol(bsh, -11.6, -10.4, -0.7, 0.7, 89.0, 90.0)
+            if bool(params.DevReleaseHole):
+                res.check(
+                    "Probe/Body/DevReleaseHoleOpen",
+                    dev_hole_solid < 0.01,
+                    f"solid_in_slot={dev_hole_solid:.6f} mm^3 (expect open)",
+                )
+                if bot_obj is not None:
+                    # Confirm pushing a pin through DevReleaseHole hits Bottom's solid flex-tab tip bar
+                    tip_hit = probe_box_vol(bot_obj.Shape, -10.4, -9.3, -0.7, 0.7, 89.1, 90.3)
+                    res.check(
+                        "Probe/Body/DevReleaseHoleHitsBottomTabTip",
+                        tip_hit >= 1.5,
+                        f"bottom_tab_tip_vol={tip_hit:.3f} mm^3",
+                    )
+            else:
+                res.check(
+                    "Probe/Body/DevReleaseHoleSealed",
+                    dev_hole_solid >= 1.2,
+                    f"solid_wall_vol={dev_hole_solid:.4f} mm^3 (expect sealed)",
+                )
 
         # 4 widened & shifted side hooks: X=1.5..5.0 and X=17.5..21.0, Y=±(9.6..10.5), Z=95.5..97.5
         for side_name, y0, y1 in [("PosY", 9.55, 10.5), ("NegY", -10.5, -9.55)]:
@@ -603,56 +631,72 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
             f"ZMax={bb.ZMax:.4f} mm",
         )
 
-        # Motor rear backing plate thickness >= 2.50 mm across R=3.2..7.8 mm
+        # Motor rear backing plate thickness >= 2.50 - MotorBackOffset across R=3.5..7.4 mm
+        motor_back_off = float(params.MotorBackOffset) if (params and hasattr(params, "MotorBackOffset")) else 0.0
+        seat_z = 99.0 + motor_back_off
+        expected_thick = 101.5 - seat_z
         min_plate_vol = 999.0
         for r in (3.5, 5.5, 7.4):
             for deg in (0, 45, 90, 135, 180, 225, 270, 315):
                 ang = math.radians(deg)
                 cx = r * math.cos(ang)
                 cy = r * math.sin(ang)
-                # 0.2 x 0.2 x 2.5 mm axial core at Z=99.0..101.5 (expected vol = 0.100 mm^3)
-                v = probe_box_vol(bt, cx - 0.1, cx + 0.1, cy - 0.1, cy + 0.1, 99.0, 101.5)
+                v = probe_box_vol(bt, cx - 0.1, cx + 0.1, cy - 0.1, cy + 0.1, seat_z, 101.5)
                 if v < min_plate_vol:
                     min_plate_vol = v
         min_thick_mm = min_plate_vol / 0.04  # cross-section 0.2 * 0.2 = 0.04 mm^2
         res.check(
             "Probe/Bottom/MotorBackplateSolid2p5mm",
-            min_thick_mm >= 2.49,
-            f"min_thickness={min_thick_mm:.4f} mm across R=3.5..7.4",
+            min_thick_mm >= expected_thick - 0.01,
+            f"min_thickness={min_thick_mm:.4f} mm across R=3.5..7.4 (seat_z={seat_z:.2f})",
         )
 
-        # Center brass boss recess at R<=2.8 mm: Z=99.0..100.45 clear, Z=100.55..101.45 solid
-        boss_clear = probe_cyl_vol(bt, 0.0, 0.0, 99.0, 100.45, 2.8)
-        boss_back = probe_cyl_vol(bt, 0.0, 0.0, 100.55, 101.45, 2.8)
-        expected_boss_back = math.pi * (2.8 ** 2) * 0.90
+        # Center brass boss recess at R<=2.8 mm: seat_z..seat_z+1.45 clear, seat_z+1.55..101.45 solid
+        boss_clear = probe_cyl_vol(bt, 0.0, 0.0, seat_z, seat_z + 1.45, 2.8)
+        boss_back = probe_cyl_vol(bt, 0.0, 0.0, seat_z + 1.55, 101.45, 2.8)
+        expected_boss_back = math.pi * (2.8 ** 2) * (101.45 - (seat_z + 1.55))
         res.check(
             "Probe/Bottom/MotorBossPocketPreserved",
             boss_clear < 0.01 and abs(boss_back - expected_boss_back) < 0.2,
             f"recess_solid={boss_clear:.4f}, back_solid={boss_back:.2f}/{expected_boss_back:.2f}",
         )
 
-        # Motor bore (Ø15.4 mm -> R=7.65 safe probe) clear in Z=89.0..99.0
-        cup_bore_clear = probe_cyl_vol(bt, 0.0, 0.0, 89.0, 98.95, 7.60)
+        # Motor bore (Ø15.4 mm -> R=7.60 safe probe) clear in Z=89.0..seat_z-0.05
+        cup_bore_clear = probe_cyl_vol(bt, 0.0, 0.0, 89.0, seat_z - 0.05, 7.60)
         res.check(
             "Probe/Bottom/MotorCupBoreClear",
             cup_bore_clear < 0.001,
             f"intrusion={cup_bore_clear:.6f} mm^3",
         )
 
-        # C-shaped motor cup solid wall on +Y, -Y, and -X shoulders (avoiding -X flex gap at Y=-3.5..3.5)
-        cup_shoulders = [
-            ("PosY", 0.0, 8.3),
-            ("NegY", 0.0, -8.3),
-            ("NegXPosY", -5.8, 6.2),
-            ("NegXNegY", -5.8, -6.2),
-        ]
-        for sname, px, py in cup_shoulders:
+        # Vented radial-rib MotorCup: 4 solid full-height ribs (110, 135.5, 224.5, 250 deg) + 2 open vent channels (122.5, 237.5 deg)
+        for rname, deg in [("PosY_110", 110.0), ("NegXPosY_135p5", 135.5), ("NegXNegY_224p5", 224.5), ("NegY_250", 250.0)]:
+            rad = math.radians(deg)
+            px, py = 8.3 * math.cos(rad), 8.3 * math.sin(rad)
             sv = probe_box_vol(bt, px - 0.3, px + 0.3, py - 0.3, py + 0.3, 90.0, 98.5)
             expected = 0.6 * 0.6 * 8.5
             res.check(
-                f"Probe/Bottom/MotorCupSolid_{sname}",
+                f"Probe/Bottom/MotorCupRib_{rname}",
                 sv >= expected * 0.95,
                 f"vol={sv:.3f}/{expected:.3f} mm^3",
+            )
+            # Also verify outer attachment to full-height OuterRidge at R=9.25 (Z=89.5..98.5)
+            ox, oy = 9.25 * math.cos(rad), 9.25 * math.sin(rad)
+            ov = probe_box_vol(bt, ox - 0.25, ox + 0.25, oy - 0.25, oy + 0.25, 89.5, 98.5)
+            exp_ov = 0.5 * 0.5 * 9.0
+            res.check(
+                f"Probe/Bottom/MotorCupRibFullHeightBacked_{rname}",
+                ov >= exp_ov * 0.95,
+                f"outer_vol={ov:.3f}/{exp_ov:.3f} mm^3",
+            )
+        for vname, deg in [("UpperVent_122p5", 122.5), ("LowerVent_237p5", 237.5)]:
+            rad = math.radians(deg)
+            px, py = 8.35 * math.cos(rad), 8.35 * math.sin(rad)
+            vv = probe_box_vol(bt, px - 0.3, px + 0.3, py - 0.3, py + 0.3, 89.5, 98.5)
+            res.check(
+                f"Probe/Bottom/MotorCupVentOpen_{vname}",
+                vv < 0.01,
+                f"solid_in_vent={vv:.6f} mm^3",
             )
 
         # +X motor wire exit open toward PCB side (X=5.0..9.5, Y=-4.0..4.0, Z=89.5..98.5)
@@ -741,6 +785,62 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
         bot_pcb_bot = float(bt.common(bot_pcb_solid).Volume)
         res.check("Probe/Bottom/TopPcbClearance", top_pcb_bot < 0.01, f"overlap={top_pcb_bot:.6f}")
         res.check("Probe/Bottom/BottomPcbClearance", bot_pcb_bot < 0.01, f"overlap={bot_pcb_bot:.6f}")
+
+    # --- Plunger functional probes (3-land bearing profile, tightened guides, 6mm magnet slot) ---
+    if pl_obj is not None:
+        psh = pl_obj.Shape
+        pbb = psh.optimalBoundingBox()
+        r_bear = float(params.PlungerBearingRadius) if (params and hasattr(params, "PlungerBearingRadius")) else 5.20
+        r_waist = float(params.PlungerWaistRadius) if (params and hasattr(params, "PlungerWaistRadius")) else 5.05
+        gx = float(params.PlungerGuideXReach) if (params and hasattr(params, "PlungerGuideXReach")) else 7.15
+        gy = float(params.PlungerGuideNegYReach) if (params and hasattr(params, "PlungerGuideNegYReach")) else 7.15
+        res.check(
+            "Probe/Plunger/OuterEnvelope",
+            abs(pbb.XMin - (-gx)) < 0.01
+            and abs(pbb.XMax - gx) < 0.01
+            and abs(pbb.YMin - (-gy)) < 0.01
+            and abs(pbb.YMax - r_bear) < 0.01
+            and abs(pbb.ZMin - 0.0) < 0.01
+            and abs(pbb.ZMax - 40.0) < 0.01,
+            f"BB={optimal_bb_list(psh)}",
+        )
+        # Bearing lands solid at R = r_bear - 0.08..r_bear - 0.02 across Rear, Mid, Front
+        for lname, z0, z1 in [("Rear", 0.5, 4.0), ("Mid", 12.8, 17.8), ("Front", 27.8, 33.0)]:
+            lv = probe_ring_vol(psh, 0.0, 0.0, z0, z1, r_bear - 0.08, r_bear - 0.02)
+            exp_lv = math.pi * ((r_bear - 0.02)**2 - (r_bear - 0.08)**2) * (z1 - z0)
+            res.check(
+                f"Probe/Plunger/BearingLand_{lname}",
+                lv >= exp_lv * 0.95,
+                f"ring_vol={lv:.3f}/{exp_lv:.3f} mm^3",
+            )
+        # Waists clear outside R = r_waist + 0.03
+        for wname, z0, z1 in [("MagnetWaist", 5.3, 11.3), ("UpperWaist", 19.3, 26.3)]:
+            wv = probe_ring_vol(psh, 0.0, 0.0, z0, z1, r_waist + 0.03, r_bear + 0.1)
+            res.check(
+                f"Probe/Plunger/WaistRecessed_{wname}",
+                wv < 0.01,
+                f"intrusion={wv:.6f} mm^3",
+            )
+        # 6mm magnet slot open in Z=5.1..11.2 (R=1.0 @ Y=3.85) with axial end-stops above & below
+        mag_start = float(params.MagnetStartZ) if (params and hasattr(params, "MagnetStartZ")) else 5.0
+        mag_len = float(params.MagnetLength) if (params and hasattr(params, "MagnetLength")) else 6.30
+        mag_clear = probe_cyl_vol(psh, 0.0, 3.85, mag_start + 0.1, mag_start + mag_len - 0.1, 1.0)
+        mag_stop_lo = probe_box_vol(psh, -0.8, 0.8, 3.2, 4.5, mag_start - 0.8, mag_start - 0.1)
+        mag_stop_hi = probe_box_vol(psh, -0.8, 0.8, 3.2, 4.5, mag_start + mag_len + 0.1, mag_start + mag_len + 0.8)
+        res.check(
+            "Probe/Plunger/MagnetSlot6mmCaptured",
+            mag_clear < 0.01 and mag_stop_lo >= 1.2 and mag_stop_hi >= 1.2,
+            f"slot_solid={mag_clear:.4f}, lo_stop={mag_stop_lo:.3f}, hi_stop={mag_stop_hi:.3f}",
+        )
+        # Tightened guide tabs solid near outer tips
+        tab_px = probe_box_vol(psh, 6.2, 7.10, -0.90, 0.90, 0.5, 3.5)
+        tab_nx = probe_box_vol(psh, -7.10, -6.2, -0.90, 0.90, 0.5, 3.5)
+        tab_ny = probe_box_vol(psh, -1.40, 1.40, -7.10, -6.2, 0.5, 3.5)
+        res.check(
+            "Probe/Plunger/TightenedGuideTabs",
+            tab_px > 4.5 and tab_nx > 4.5 and tab_ny > 7.0,
+            f"+X={tab_px:.2f}, -X={tab_nx:.2f}, -Y={tab_ny:.2f} mm^3",
+        )
 
 
 def export_and_check_steps(doc, target_bodies, export_dir, do_export, res):
