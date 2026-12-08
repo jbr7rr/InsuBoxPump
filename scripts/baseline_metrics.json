@@ -1,0 +1,141 @@
+{
+  "bodies": {
+    "Body": {
+      "name": "Body",
+      "label": "Body",
+      "volume": 34583.324029,
+      "faces": 399,
+      "solids": 1,
+      "valid": true,
+      "optimal_bb": [
+        -11.5,
+        33.5,
+        -11.5,
+        11.5,
+        -0.0,
+        99.0
+      ]
+    },
+    "Bottom": {
+      "name": "Body006",
+      "label": "Bottom",
+      "volume": 4332.479986,
+      "faces": 109,
+      "solids": 1,
+      "valid": true,
+      "optimal_bb": [
+        -11.5,
+        33.5,
+        -11.5,
+        11.5,
+        68.9,
+        101.5
+      ]
+    },
+    "Plunger": {
+      "name": "Body003",
+      "label": "Plunger",
+      "volume": 2481.777707,
+      "faces": 29,
+      "solids": 1,
+      "valid": true,
+      "optimal_bb": [
+        -7.0,
+        7.0,
+        -6.9,
+        5.0,
+        -0.0,
+        40.0
+      ]
+    },
+    "PcbStandoff": {
+      "name": "Body007",
+      "label": "PcbStandoff",
+      "volume": 229.103461,
+      "faces": 19,
+      "solids": 1,
+      "valid": true,
+      "optimal_bb": [
+        15.745153,
+        28.945153,
+        0.8,
+        6.95,
+        91.5,
+        96.8
+      ]
+    }
+  },
+  "probes": {
+    "body_front_z0_37": 15096.0225,
+    "body_cannula_zone_z0_12": 3264.8137,
+    "body_reservoir_bore_clear": 0.0,
+    "body_plunger_zone_x_m7p5_7p5_y_m8_2p5_z45_79": 2419.3619,
+    "body_gearbox_cavity_clear": 0.0,
+    "body_display_front_z4_78": 1368.9274,
+    "body_back_logo_text_z4_78": 3003.5925,
+    "body_battery_zone_z2_87": 10497.0947,
+    "body_shield_arc_z50_75": 511.1737
+  },
+  "steps": {
+    "Body": {
+      "file": "Pump-Body.step",
+      "volume": 34583.324001,
+      "faces": 399,
+      "solids": 1,
+      "valid": true,
+      "optimal_bb": [
+        -11.5,
+        33.5,
+        -11.5,
+        11.5,
+        -0.0,
+        99.0
+      ]
+    },
+    "Bottom": {
+      "file": "Pump-Bottom.step",
+      "volume": 4332.479991,
+      "faces": 109,
+      "solids": 1,
+      "valid": true,
+      "optimal_bb": [
+        -11.5,
+        33.5,
+        -11.5,
+        11.5,
+        68.9,
+        101.5
+      ]
+    },
+    "Plunger": {
+      "file": "Pump-Plunger.step",
+      "volume": 2481.777707,
+      "faces": 29,
+      "solids": 1,
+      "valid": true,
+      "optimal_bb": [
+        -7.0,
+        7.0,
+        -6.9,
+        5.0,
+        -0.0,
+        40.0
+      ]
+    },
+    "PcbStandoff": {
+      "file": "Pump-PcbStandoff.step",
+      "volume": 229.103461,
+      "faces": 19,
+      "solids": 1,
+      "valid": true,
+      "optimal_bb": [
+        15.745153,
+        28.945153,
+        0.8,
+        6.95,
+        91.5,
+        96.8
+      ]
+    }
+  }
+}
