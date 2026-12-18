@@ -485,7 +485,6 @@ def check_baseline_preservation(doc, target_bodies, baseline, export_dir, res):
                 ("body_gearbox_cavity_clear", probe_box_vol(bsh, -5.95, 5.95, -4.95, 4.95, 79.1, 87.9), 0.01),
                 ("body_display_front_z4_78", probe_box_vol(bsh, 2.5, 33.5, 9.5, 12.0, 4.0, 78.0), 0.15),
                 ("body_back_logo_text_z4_78", probe_box_vol(bsh, -11.5, 33.5, -12.0, -10.0, 4.0, 78.0), 0.25),
-                ("body_battery_zone_z2_87", probe_box_vol(bsh, 11.0, 33.5, -11.5, 11.5, 2.0, 87.0), 0.20),
             ]
             for pname, val, tol in preserved_probes:
                 if pname in bp:
@@ -528,13 +527,48 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
             f"solid_vol={sh_vol:.4f}/5.0000 mm^3 at old Shield arc",
         )
 
-        # -X motor-end retention catch on Body: X=-10.5..-9.65, Y=-2.0..2.0, Z=90.5..92.5
-        negx_catch_vol = probe_box_vol(bsh, -10.5, -9.60, -2.0, 2.0, 90.5, 92.5)
+        # Battery bore clear in the battery compartment (R=9.5 centered at (22, -1), Z=2..87) & thickened PcbPocket/Battery wall (Face262 >= 0.90 mm)
+        bat_bore_clear = probe_cyl_vol(bsh, 22.0, -1.0, 2.0, 87.0, 9.45)
+        res.check(
+            "Probe/Body/BatteryBoreClear",
+            bat_bore_clear < 0.01,
+            f"intrusion={bat_bore_clear:.6f} mm^3",
+        )
+        # Sample solid wall between PcbPocket (14.65,6.40)->(13.25,4.80) and BatteryHole R=9.5@(22,-1) across Z=48.5..68.5
+        wall_ok = True
+        min_wall_vol = 999.0
+        for px, py in [(14.65, 6.40), (13.95, 5.60), (13.25, 4.80)]:
+            # Step 0.45 mm along outward normal toward (22,-1) into the middle of the >=0.91 mm wall
+            dx, dy = 22.0 - px, -1.0 - py
+            dist = math.hypot(dx, dy)
+            cx, cy = px + 0.45 * dx / dist, py + 0.45 * dy / dist
+            wv = probe_box_vol(bsh, cx - 0.25, cx + 0.25, cy - 0.25, cy + 0.25, 48.5, 68.5)
+            min_wall_vol = min(min_wall_vol, wv)
+            if wv < 0.5 * 0.5 * 20.0 * 0.95:
+                wall_ok = False
+        res.check(
+            "Probe/Body/PcbBatteryWallThickened",
+            wall_ok,
+            f"min_probe_vol={min_wall_vol:.3f}/5.000 mm^3 along Z=48.5..68.5 (>=0.91 mm wall)",
+        )
+
+        # -X motor-end retention catch on Body: deeper bite (1.05 mm -> X=-10.5..-9.45) + self-locking barb undercut
+        catch_bite = float(params.NegXCatchBite) if (params and hasattr(params, "NegXCatchBite")) else 0.85
+        negx_catch_vol = probe_box_vol(bsh, -10.5, -(10.5 - catch_bite) + 0.05, -2.0, 2.0, 90.5, 92.5)
         res.check(
             "Probe/Body/NegXMotorCatchPresent",
             negx_catch_vol >= 3.0,
-            f"catch_vol={negx_catch_vol:.4f} mm^3",
+            f"catch_vol={negx_catch_vol:.4f} mm^3 (bite={catch_bite:.2f} mm)",
         )
+        if params is not None and hasattr(params, "NegXCatchUndercut") and float(params.NegXCatchUndercut) > 0.05:
+            # Tip at X=-9.55, Z=90.52..90.68 should be solid; root undercut recess at X=-10.45..-10.30, |Y|<=0.5, Z=90.50..90.60 should be open
+            tip_barb = probe_box_vol(bsh, -9.60, -9.47, -1.5, 1.5, 90.52, 90.68)
+            root_clear = probe_box_vol(bsh, -10.45, -10.30, -0.5, 0.5, 90.50, 90.60)
+            res.check(
+                "Probe/Body/NegXCatchSelfLockingUndercut",
+                tip_barb > 0.04 and root_clear < 0.005,
+                f"tip_barb={tip_barb:.4f}, root_clear={root_clear:.6f} mm^3",
+            )
 
         # -X dev pin release hole on Body (aligned with Bottom flex-tab tip bar Z=89.0..90.5, below NegXCatch)
         if params is not None and hasattr(params, "DevReleaseHole"):
@@ -560,14 +594,16 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
                     f"solid_wall_vol={dev_hole_solid:.4f} mm^3 (expect sealed)",
                 )
 
-        # 4 widened & shifted side hooks: X=1.5..5.0 and X=17.5..21.0, Y=±(9.6..10.5), Z=95.5..97.5
-        for side_name, y0, y1 in [("PosY", 9.55, 10.5), ("NegY", -10.5, -9.55)]:
+        # 4 widened & shifted side hooks: X=1.5..5.0 and X=17.5..21.0, Y=±(10.5-HookProtrusion..10.5), Z=95.5..97.5
+        hook_prot = float(params.HookProtrusion) if (params and hasattr(params, "HookProtrusion")) else 0.90
+        hook_inner_y = 10.5 - hook_prot - 0.05
+        for side_name, y0, y1 in [("PosY", hook_inner_y, 10.5), ("NegY", -10.5, -hook_inner_y)]:
             for idx, (x0, x1) in enumerate([(1.5, 5.0), (17.5, 21.0)], 1):
                 hv = probe_box_vol(bsh, x0, x1, y0, y1, 95.5, 97.5)
                 res.check(
                     f"Probe/Body/SideHook_{side_name}_{idx}",
                     hv >= 3.0,
-                    f"hook_vol={hv:.4f} mm^3",
+                    f"hook_vol={hv:.4f} mm^3 (protrusion={hook_prot:.2f} mm)",
                 )
 
         # AssemblyPocket1 stays open for Bottom variants (motor bore R=7.5 clear at Z=88.5..98.9)
@@ -708,25 +744,41 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
         )
 
         # -X slotted flex-tab: solid upper rails at Z=92.6..98.5, open window at Z=90.6..92.4,
-        # cylindrical radial flex gap (R=7.75..9.20, X<0, |Y|<=3.7, Z=89.5..98.4) clear behind tab
+        # cylindrical radial flex gap & flanking slots clear along NegXFlexSlotLength (e.g. 7.5 mm -> Z=89.0..96.5),
+        # and solid structural root collar above Z=89.0+NegXFlexSlotLength
+        slot_len = float(params.NegXFlexSlotLength) if (params and hasattr(params, "NegXFlexSlotLength")) else 9.5
+        slot_z_end = 89.0 + slot_len
+        gap_h = (slot_z_end - 0.1) - 89.5
         tab_solid = probe_box_vol(bt, -10.4, -9.3, -3.5, 3.5, 92.6, 98.5)
         tab_window = probe_box_vol(bt, -10.5, -9.0, -2.0, 2.0, 90.6, 92.4)
-        gap_outer = Part.makeCylinder(9.20, 8.9, App.Vector(0, 0, 89.5))
-        gap_inner = Part.makeCylinder(7.75, 8.9, App.Vector(0, 0, 89.5))
-        gap_clip = Part.makeBox(10.0, 7.4, 8.9, App.Vector(-10.0, -3.7, 89.5))
+        gap_outer = Part.makeCylinder(9.20, gap_h, App.Vector(0, 0, 89.5))
+        gap_inner = Part.makeCylinder(7.75, gap_h, App.Vector(0, 0, 89.5))
+        gap_clip = Part.makeBox(10.0, 7.4, gap_h, App.Vector(-10.0, -3.7, 89.5))
         tab_flex_gap = float(bt.common(gap_outer.cut(gap_inner).common(gap_clip)).Volume)
         res.check("Probe/Bottom/NegXFlexTabSolid", tab_solid > 30.0, f"vol={tab_solid:.3f} mm^3")
         res.check("Probe/Bottom/NegXFlexTabWindowOpen", tab_window < 0.01, f"vol={tab_window:.6f} mm^3")
-        res.check("Probe/Bottom/NegXFlexTabBackGapClear", tab_flex_gap < 0.01, f"vol={tab_flex_gap:.6f} mm^3")
+        res.check(
+            "Probe/Bottom/NegXFlexTabBackGapClear",
+            tab_flex_gap < 0.01,
+            f"vol={tab_flex_gap:.6f} mm^3 (Z=89.5..{slot_z_end-0.1:.1f})",
+        )
 
-        # Flanking slots around -X flex-tab (Y = ±3.8..±4.6 mm, X = -10.4..-9.25, Z = 89.5..98.0)
-        slot_pos = probe_box_vol(bt, -10.2, -9.35, 3.9, 4.5, 89.5, 98.0)
-        slot_neg = probe_box_vol(bt, -10.2, -9.35, -4.5, -3.9, 89.5, 98.0)
+        # Flanking slots around -X flex-tab (Y = ±3.8..±4.6 mm, X = -10.4..-9.25, Z = 89.5..slot_z_end-0.2)
+        slot_pos = probe_box_vol(bt, -10.2, -9.35, 3.9, 4.5, 89.5, slot_z_end - 0.2)
+        slot_neg = probe_box_vol(bt, -10.2, -9.35, -4.5, -3.9, 89.5, slot_z_end - 0.2)
         res.check(
             "Probe/Bottom/NegXFlexTabSlotsClear",
             slot_pos < 0.01 and slot_neg < 0.01,
-            f"posY_slot={slot_pos:.6f}, negY_slot={slot_neg:.6f}",
+            f"posY_slot={slot_pos:.6f}, negY_slot={slot_neg:.6f} (len={slot_len:.2f} mm)",
         )
+        if slot_len <= 8.5:
+            collar_pos = probe_box_vol(bt, -9.8, -9.1, 3.9, 4.5, slot_z_end + 0.2, 98.8)
+            collar_neg = probe_box_vol(bt, -9.8, -9.1, -4.5, -3.9, slot_z_end + 0.2, 98.8)
+            res.check(
+                "Probe/Bottom/NegXFlexTabRootCollarSolid",
+                collar_pos > 0.35 and collar_neg > 0.35,
+                f"posY_collar={collar_pos:.3f}, negY_collar={collar_neg:.3f} mm^3 (Z={slot_z_end+0.2:.1f}..98.8)",
+            )
 
         # Pocket033 button-flex relief preserved (Y=9.0..10.5, X=0..22, Z=89.5..93.8 empty)
         p33_vol = probe_box_vol(bt, 0.0, 22.0, 9.1, 10.45, 89.5, 93.8)
