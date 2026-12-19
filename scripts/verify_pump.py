@@ -743,42 +743,50 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
             f"solid_in_wire_exit={wire_exit:.6f} mm^3",
         )
 
-        # -X slotted flex-tab: solid upper rails at Z=92.6..98.5, open window at Z=90.6..92.4,
-        # cylindrical radial flex gap & flanking slots clear along NegXFlexSlotLength (e.g. 7.5 mm -> Z=89.0..96.5),
-        # and solid structural root collar above Z=89.0+NegXFlexSlotLength
+        # -X slotted flex-tab: solid full-thickness wall (R=NegXTabInnerRadius..10.45), open window at Z=90.6..92.4,
+        # clear radial flex space behind tab (R=7.75..NegXTabInnerRadius-0.05), and rounded-bottom flanking U-slots
         slot_len = float(params.NegXFlexSlotLength) if (params and hasattr(params, "NegXFlexSlotLength")) else 9.5
+        tab_inner_r = float(params.NegXTabInnerRadius) if (params and hasattr(params, "NegXTabInnerRadius")) else 9.0
+        tab_hw = float(params.NegXTabHalfWidth) if (params and hasattr(params, "NegXTabHalfWidth")) else 4.5
+        slot_w = float(params.NegXTabSlotWidth) if (params and hasattr(params, "NegXTabSlotWidth")) else 0.8
         slot_z_end = 89.0 + slot_len
         gap_h = (slot_z_end - 0.1) - 89.5
-        tab_solid = probe_box_vol(bt, -10.4, -9.3, -3.5, 3.5, 92.6, 98.5)
-        tab_window = probe_box_vol(bt, -10.5, -9.0, -2.0, 2.0, 90.6, 92.4)
-        gap_outer = Part.makeCylinder(9.20, gap_h, App.Vector(0, 0, 89.5))
+        tab_solid = probe_box_vol(bt, -10.4, -(tab_inner_r + 0.05), -(tab_hw - 0.3), tab_hw - 0.3, 92.6, 98.5)
+        tab_window = probe_box_vol(bt, -10.5, -8.8, -2.0, 2.0, 90.6, 92.4)
+        gap_outer = Part.makeCylinder(tab_inner_r - 0.05, gap_h, App.Vector(0, 0, 89.5))
         gap_inner = Part.makeCylinder(7.75, gap_h, App.Vector(0, 0, 89.5))
-        gap_clip = Part.makeBox(10.0, 7.4, gap_h, App.Vector(-10.0, -3.7, 89.5))
+        gap_clip = Part.makeBox(10.0, 2 * (tab_hw - 0.1), gap_h, App.Vector(-10.0, -(tab_hw - 0.1), 89.5))
         tab_flex_gap = float(bt.common(gap_outer.cut(gap_inner).common(gap_clip)).Volume)
-        res.check("Probe/Bottom/NegXFlexTabSolid", tab_solid > 30.0, f"vol={tab_solid:.3f} mm^3")
+        res.check(
+            "Probe/Bottom/NegXFlexTabSolid",
+            tab_solid > 40.0,
+            f"vol={tab_solid:.3f} mm^3 (R_in={tab_inner_r:.2f}, halfW={tab_hw:.2f})",
+        )
         res.check("Probe/Bottom/NegXFlexTabWindowOpen", tab_window < 0.01, f"vol={tab_window:.6f} mm^3")
         res.check(
             "Probe/Bottom/NegXFlexTabBackGapClear",
             tab_flex_gap < 0.01,
-            f"vol={tab_flex_gap:.6f} mm^3 (Z=89.5..{slot_z_end-0.1:.1f})",
+            f"vol={tab_flex_gap:.6f} mm^3 (R=7.75..{tab_inner_r-0.05:.2f}, Z=89.5..{slot_z_end-0.1:.1f})",
         )
 
-        # Flanking slots around -X flex-tab (Y = ±3.8..±4.6 mm, X = -10.4..-9.25, Z = 89.5..slot_z_end-0.2)
-        slot_pos = probe_box_vol(bt, -10.2, -9.35, 3.9, 4.5, 89.5, slot_z_end - 0.2)
-        slot_neg = probe_box_vol(bt, -10.2, -9.35, -4.5, -3.9, 89.5, slot_z_end - 0.2)
+        # Flanking U-slots around -X flex-tab (Y = ±(tab_hw..tab_hw+slot_w), Z = 89.5..slot_z_end-slot_w/2)
+        sy0, sy1 = tab_hw + 0.10, tab_hw + slot_w - 0.10
+        sz_top = slot_z_end - slot_w / 2.0 - 0.05
+        slot_pos = probe_box_vol(bt, -10.2, -7.8, sy0, sy1, 89.5, sz_top)
+        slot_neg = probe_box_vol(bt, -10.2, -7.8, -sy1, -sy0, 89.5, sz_top)
         res.check(
             "Probe/Bottom/NegXFlexTabSlotsClear",
             slot_pos < 0.01 and slot_neg < 0.01,
-            f"posY_slot={slot_pos:.6f}, negY_slot={slot_neg:.6f} (len={slot_len:.2f} mm)",
+            f"posY_slot={slot_pos:.6f}, negY_slot={slot_neg:.6f} (Y=±{tab_hw:.2f}..{tab_hw+slot_w:.2f}, len={slot_len:.2f} mm)",
         )
-        if slot_len <= 8.5:
-            collar_pos = probe_box_vol(bt, -9.8, -9.1, 3.9, 4.5, slot_z_end + 0.2, 98.8)
-            collar_neg = probe_box_vol(bt, -9.8, -9.1, -4.5, -3.9, slot_z_end + 0.2, 98.8)
-            res.check(
-                "Probe/Bottom/NegXFlexTabRootCollarSolid",
-                collar_pos > 0.35 and collar_neg > 0.35,
-                f"posY_collar={collar_pos:.3f}, negY_collar={collar_neg:.3f} mm^3 (Z={slot_z_end+0.2:.1f}..98.8)",
-            )
+        # Widened side legs beside NegXCatchWindow (Y = ±(2.4..tab_hw-0.15), Z = 90.5..98.5)
+        leg_pos = probe_box_vol(bt, -10.2, -8.5, 2.4, tab_hw - 0.15, 90.5, 98.5)
+        leg_neg = probe_box_vol(bt, -10.2, -8.5, -(tab_hw - 0.15), -2.4, 90.5, 98.5)
+        res.check(
+            "Probe/Bottom/NegXFlexTabSideLegsReinforced",
+            leg_pos > 16.0 and leg_neg > 16.0,
+            f"posY_leg={leg_pos:.3f}, negY_leg={leg_neg:.3f} mm^3 (width={tab_hw - 2.2:.2f} mm each)",
+        )
 
         # Pocket033 button-flex relief preserved (Y=9.0..10.5, X=0..22, Z=89.5..93.8 empty)
         p33_vol = probe_box_vol(bt, 0.0, 22.0, 9.1, 10.45, 89.5, 93.8)
