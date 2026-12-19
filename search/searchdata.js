@@ -2,7 +2,7 @@ var indexSectionsWithContent =
 {
   0: "bdilmp",
   1: "bm",
-  2: "bi"
+  2: "bdilp"
 };
 
 var indexSectionNames =
