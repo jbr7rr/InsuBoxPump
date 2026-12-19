@@ -478,13 +478,10 @@ def check_baseline_preservation(doc, target_bodies, baseline, export_dir, res):
             bsh = body.Shape
             bp = baseline["probes"]
             preserved_probes = [
-                ("body_front_z0_37", probe_box_vol(bsh, -12.0, 34.0, -12.0, 12.0, -0.5, 37.0), 0.15),
-                ("body_cannula_zone_z0_12", probe_box_vol(bsh, -12.0, 12.0, -12.0, 12.0, -0.5, 12.0), 0.05),
                 ("body_reservoir_bore_clear", probe_cyl_vol(bsh, 0.0, 0.0, 0.5, 44.5, 7.45), 0.01),
                 ("body_plunger_zone_x_m7p5_7p5_y_m8_2p5_z45_79", probe_box_vol(bsh, -7.5, 7.5, -8.0, 2.5, 45.0, 79.0), 0.15),
                 ("body_gearbox_cavity_clear", probe_box_vol(bsh, -5.95, 5.95, -4.95, 4.95, 79.1, 87.9), 0.01),
                 ("body_display_front_z4_78", probe_box_vol(bsh, 2.5, 33.5, 9.5, 12.0, 4.0, 78.0), 0.15),
-                ("body_back_logo_text_z4_78", probe_box_vol(bsh, -11.5, 33.5, -12.0, -10.0, 4.0, 78.0), 0.25),
             ]
             for pname, val, tol in preserved_probes:
                 if pname in bp:
@@ -551,6 +548,87 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
             wall_ok,
             f"min_probe_vol={min_wall_vol:.3f}/5.000 mm^3 along Z=48.5..68.5 (>=0.91 mm wall)",
         )
+
+        # Option 2+ flush side-PCM battery bulge cutout (-X/-Y flush w/ Y=-10.5 inner back wall & AP2/BottomPcbRail through Z=88)
+        if params is not None and hasattr(params, "BatteryBulgeMinX"):
+            # Verify full axial slide-in of an Ø18.5 cell + W=6.0 mm, D_max=22.00 mm (+3.50 mm) side-PCM bulge at θ=211° across Z=1.5..87.5
+            rad = math.radians(211.0)
+            ux, uy = math.cos(rad), math.sin(rad)
+            tx, ty = -uy, ux
+            hw = 3.0  # 6.0 mm wide bulge
+            r_in = math.sqrt(9.25 * 9.25 - hw * hw)
+            r_out = 9.25 + 3.50  # D_max = 22.00 mm
+            b_pts = [
+                App.Vector(22.0 + r_in * ux - hw * tx, -1.0 + r_in * uy - hw * ty, 1.5),
+                App.Vector(22.0 + r_out * ux - hw * tx, -1.0 + r_out * uy - hw * ty, 1.5),
+                App.Vector(22.0 + r_out * ux + hw * tx, -1.0 + r_out * uy + hw * ty, 1.5),
+                App.Vector(22.0 + r_in * ux + hw * tx, -1.0 + r_in * uy + hw * ty, 1.5),
+            ]
+            b_pts.append(b_pts[0])
+            bulge_solid = Part.Face(Part.makePolygon(b_pts)).extrude(App.Vector(0, 0, 86.0))
+            bulge_ov = float(bsh.common(bulge_solid).Volume)
+            res.check(
+                "Probe/Body/BatteryPcmBulgeSlideInClear",
+                bulge_ov < 0.01,
+                f"overlap={bulge_ov:.6f} mm^3 for D_max=22.00 x W=6.0 mm across Z=1.5..87.5",
+            )
+            # Closed outer back wall (Y=-11.20..-10.55 clears 0.25 mm Text engraving) across X=10.5..22.0, Z=2.0..68.0
+            back_wall_vol = probe_box_vol(bsh, 10.5, 22.0, -11.20, -10.55, 2.0, 68.0)
+            exp_back = 11.5 * 0.65 * 66.0
+            res.check(
+                "Probe/Body/BatteryCutoutClosedBackWall",
+                back_wall_vol >= exp_back * 0.99,
+                f"solid_vol={back_wall_vol:.2f}/{exp_back:.2f} mm^3 (1.00 mm outer wall, 0.75 mm at Text)",
+            )
+            # Solid septum between reservoir/plunger-guide and flush cutout (X=7.6..8.9 at Y=-5.5..-3.5; X=7.6..10.1 at Y=-2.0..-0.7)
+            sep_res = probe_box_vol(bsh, 7.6, 8.9, -5.5, -3.5, 2.0, 68.0)
+            sep_guide = probe_box_vol(bsh, 7.6, 10.1, -2.0, -0.7, 46.0, 68.0)
+            exp_sep_res = 1.3 * 2.0 * 66.0
+            exp_sep_guide = 2.5 * 1.3 * 22.0
+            res.check(
+                "Probe/Body/BatteryCutoutSeptumSolid",
+                sep_res >= exp_sep_res * 0.98 and sep_guide >= exp_sep_guide * 0.98,
+                f"res_septum={sep_res:.2f}/{exp_sep_res:.2f}, guide_septum={sep_guide:.2f}/{exp_sep_guide:.2f} mm^3",
+            )
+            # Trimmed BottomPcbRail: Power PCB ledge solid (Z=69.5..87.5), lower skirt open, and Z<69 support solid (zero overhang)
+            rail_ledge = probe_box_vol(bsh, 9.1, 10.15, -2.0, -0.65, 69.5, 87.5)
+            exp_ledge = 1.05 * 1.35 * 18.0
+            rail_skirt_clear = probe_box_vol(bsh, 9.1, 10.3, -9.0, -3.5, 69.5, 87.5)
+            rail_base_sup = probe_box_vol(bsh, 9.05, 10.15, -2.0, -0.65, 67.5, 68.9)
+            exp_base = 1.10 * 1.35 * 1.4
+            res.check(
+                "Probe/Body/BottomPcbRailTrimmedAndSupported",
+                rail_ledge >= exp_ledge * 0.98 and rail_skirt_clear < 0.01 and rail_base_sup >= exp_base * 0.98,
+                f"ledge={rail_ledge:.2f}/{exp_ledge:.2f}, skirt_clear={rail_skirt_clear:.6f}, z69_support={rail_base_sup:.2f}/{exp_base:.2f} mm^3",
+            )
+            # Verify all 4 walls are 100% flush across Z=69.0 (zero step between Z=1..69 and Z=69..88)
+            flush_targets = [
+                ("X9_wall", 9.00, 9.00, -9.00, -3.30),
+                ("X10p2_wall", 10.20, 10.20, -2.10, -0.60),
+                ("Bevel45", 9.00, 10.20, -3.30, -2.10),
+                ("CornerFilletR1p5", 9.00, 10.50, -10.50, -9.00),
+            ]
+            flush_matched = []
+            for fname, x0, x1, y0, y1 in flush_targets:
+                has_lo = any(
+                    abs(f.BoundBox.XMin - x0) < 0.01 and abs(f.BoundBox.XMax - x1) < 0.01
+                    and abs(f.BoundBox.YMin - y0) < 0.01 and abs(f.BoundBox.YMax - y1) < 0.01
+                    and f.BoundBox.ZMin <= 1.05 and f.BoundBox.ZMax >= 68.95
+                    for f in bsh.Faces
+                )
+                has_hi = any(
+                    abs(f.BoundBox.XMin - x0) < 0.01 and abs(f.BoundBox.XMax - x1) < 0.01
+                    and abs(f.BoundBox.YMin - y0) < 0.01 and abs(f.BoundBox.YMax - y1) < 0.01
+                    and f.BoundBox.ZMin <= 69.05 and f.BoundBox.ZMax >= 87.95
+                    for f in bsh.Faces
+                )
+                if has_lo and has_hi:
+                    flush_matched.append(fname)
+            res.check(
+                "Probe/Body/BatteryCutoutFlushZ1to88",
+                len(flush_matched) == 4,
+                f"flush_Z1_88_walls={len(flush_matched)}/4 ({', '.join(flush_matched)})",
+            )
 
         # -X motor-end retention catch on Body: deeper bite (1.05 mm -> X=-10.5..-9.45) + self-locking barb undercut
         catch_bite = float(params.NegXCatchBite) if (params and hasattr(params, "NegXCatchBite")) else 0.85
