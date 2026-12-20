@@ -692,17 +692,21 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
             f"intrusion={motor_clear:.6f} mm^3",
         )
 
-        # PCB clearance in Body (exact extruded Top PCB & Bottom PCB footprints)
+        # PCB clearance in Body (exact extruded v0.3 Top PCB w/ Z=46.70 front + 3.0x2.0 reg notch, & Bottom PCB)
         top_pcb_pts = [
-            App.Vector(-3.273863, 6.75, 48.2),
+            App.Vector(-3.273863, 6.75, 46.7),
             App.Vector(-3.273863, 6.75, 88.0),
             App.Vector(9.75, 6.75, 88.0),
             App.Vector(9.75, 6.75, 98.8),
             App.Vector(27.0, 6.75, 98.8),
             App.Vector(27.0, 6.75, 69.2),
             App.Vector(15.35, 6.75, 69.2),
-            App.Vector(15.35, 6.75, 48.2),
-            App.Vector(-3.273863, 6.75, 48.2),
+            App.Vector(15.35, 6.75, 46.7),
+            App.Vector(6.5, 6.75, 46.7),
+            App.Vector(6.5, 6.75, 48.7),
+            App.Vector(3.5, 6.75, 48.7),
+            App.Vector(3.5, 6.75, 46.7),
+            App.Vector(-3.273863, 6.75, 46.7),
         ]
         top_pcb_solid = Part.Face(Part.makePolygon(top_pcb_pts)).extrude(App.Vector(0, 1.0, 0))
         bot_pcb_pts = [
@@ -729,6 +733,36 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
             bot_pcb_inner < 0.01,
             f"overlap={bot_pcb_inner:.6f} mm^3",
         )
+
+        # Option B PCB pocket extension (PcbPocketStartZ=46.50), front reg boss, and tightened -X slot
+        if params is not None and hasattr(params, "PcbRegBossCenterX"):
+            # 1.50 mm solid bulkhead between ReservoirDepth=45.0 and PcbPocketStartZ=46.5 across X=-3.3..15.3, Y=5.5..7.0
+            bh_vol = probe_box_vol(bsh, -3.3, 15.3, 5.5, 7.0, 45.0, 46.5)
+            exp_bh = 18.6 * 1.5 * 1.5
+            res.check(
+                "Probe/Body/PcbPocketBulkhead1p5mm",
+                bh_vol >= exp_bh * 0.99,
+                f"solid_vol={bh_vol:.2f}/{exp_bh:.2f} mm^3 (Z=45.0..46.5)",
+            )
+            # Front registration boss engages inside PCB notch (X=3.5..6.5, Y=6.75..7.75, Z=46.7..48.7) and clears display (Y=8.05)
+            boss_vol = probe_box_vol(bsh, 3.5, 6.5, 6.75, 7.75, 46.7, 48.7)
+            boss_disp_gap = probe_box_vol(bsh, 3.5, 6.5, 7.955, 8.045, 46.5, 48.7)
+            disp_inner = Part.makeBox(17.88, 2.34, 62.48, App.Vector(2.11, 8.06, 6.01))
+            disp_ov = float(bsh.common(disp_inner).Volume)
+            res.check(
+                "Probe/Body/PcbRegBossPresentAndClearOfDisplay",
+                boss_vol >= 4.0 and boss_disp_gap < 0.005 and disp_ov < 0.005,
+                f"boss_in_notch={boss_vol:.3f} mm^3, disp_gap_solid={boss_disp_gap:.6f}, disp_overlap={disp_ov:.6f}",
+            )
+            # Tightened -X PCB slot: open Y=6.76..7.84, solid lowered ceiling Y=7.86..8.04
+            slot_open = probe_box_vol(bsh, -3.65, -2.55, 6.76, 7.84, 47.0, 87.0)
+            slot_ceil = probe_box_vol(bsh, -3.65, -2.55, 7.86, 8.04, 47.0, 87.0)
+            exp_ceil = 1.1 * 0.18 * 40.0
+            res.check(
+                "Probe/Body/TopPcbNegXSlotTightened",
+                slot_open < 0.005 and slot_ceil >= exp_ceil * 0.99,
+                f"slot_open_solid={slot_open:.6f}, ceiling_solid={slot_ceil:.3f}/{exp_ceil:.3f} mm^3 (1.10 mm slot)",
+            )
 
     # --- Bottom functional & Issue #2 probes ---
     if bot_obj is not None:
@@ -894,17 +928,21 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
                     f"solid={hv:.6f} mm^3",
                 )
 
-        # PCB clearance inside Bottom (exact extruded Top PCB & Bottom PCB footprints)
+        # PCB clearance inside Bottom (exact extruded v0.3 Top PCB & Bottom PCB footprints)
         top_pcb_pts = [
-            App.Vector(-3.273863, 6.75, 48.2),
+            App.Vector(-3.273863, 6.75, 46.7),
             App.Vector(-3.273863, 6.75, 88.0),
             App.Vector(9.75, 6.75, 88.0),
             App.Vector(9.75, 6.75, 98.8),
             App.Vector(27.0, 6.75, 98.8),
             App.Vector(27.0, 6.75, 69.2),
             App.Vector(15.35, 6.75, 69.2),
-            App.Vector(15.35, 6.75, 48.2),
-            App.Vector(-3.273863, 6.75, 48.2),
+            App.Vector(15.35, 6.75, 46.7),
+            App.Vector(6.5, 6.75, 46.7),
+            App.Vector(6.5, 6.75, 48.7),
+            App.Vector(3.5, 6.75, 48.7),
+            App.Vector(3.5, 6.75, 46.7),
+            App.Vector(-3.273863, 6.75, 46.7),
         ]
         top_pcb_solid = Part.Face(Part.makePolygon(top_pcb_pts)).extrude(App.Vector(0, 1.0, 0))
         bot_pcb_pts = [
