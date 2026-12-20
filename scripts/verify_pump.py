@@ -744,15 +744,25 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
                 bh_vol >= exp_bh * 0.99,
                 f"solid_vol={bh_vol:.2f}/{exp_bh:.2f} mm^3 (Z=45.0..46.5)",
             )
-            # Front registration boss engages inside PCB notch (X=3.5..6.5, Y=6.75..7.75, Z=46.7..48.7) and clears display (Y=8.05)
+            # Front registration boss engages inside PCB notch (X=3.5..6.5, Y=6.75..7.75, Z=46.7..48.7),
+            # sits flush with the Y=8.05 display shelf, and clears the display (Y>=8.05)
             boss_vol = probe_box_vol(bsh, 3.5, 6.5, 6.75, 7.75, 46.7, 48.7)
-            boss_disp_gap = probe_box_vol(bsh, 3.5, 6.5, 7.955, 8.045, 46.5, 48.7)
+            boss_flush = probe_box_vol(bsh, 4.0, 6.0, 7.96, 8.04, 46.7, 47.7)
+            exp_flush = 2.0 * 0.08 * 1.0
             disp_inner = Part.makeBox(17.88, 2.34, 62.48, App.Vector(2.11, 8.06, 6.01))
             disp_ov = float(bsh.common(disp_inner).Volume)
             res.check(
                 "Probe/Body/PcbRegBossPresentAndClearOfDisplay",
-                boss_vol >= 4.0 and boss_disp_gap < 0.005 and disp_ov < 0.005,
-                f"boss_in_notch={boss_vol:.3f} mm^3, disp_gap_solid={boss_disp_gap:.6f}, disp_overlap={disp_ov:.6f}",
+                boss_vol >= 4.0 and boss_flush >= exp_flush * 0.98 and disp_ov < 0.005,
+                f"boss_in_notch={boss_vol:.3f} mm^3, flush_y8p05={boss_flush:.3f}/{exp_flush:.3f}, disp_overlap={disp_ov:.6f}",
+            )
+            # Top outer wall closed near PcbStepBevel (Y=10.55..11.45, X=0.5..3.3, Z=44.0..48.0 — no piercing hole)
+            top_wall_vol = probe_box_vol(bsh, 0.5, 3.3, 10.55, 11.45, 44.0, 48.0)
+            exp_top_wall = 2.8 * 0.9 * 4.0
+            res.check(
+                "Probe/Body/TopOuterWallClosedNearPcbStep",
+                top_wall_vol >= exp_top_wall * 0.99,
+                f"solid_vol={top_wall_vol:.3f}/{exp_top_wall:.3f} mm^3",
             )
             # Tightened -X PCB slot: open Y=6.76..7.84, solid lowered ceiling Y=7.86..8.04
             slot_open = probe_box_vol(bsh, -3.65, -2.55, 6.76, 7.84, 47.0, 87.0)
