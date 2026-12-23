@@ -3,8 +3,8 @@
     "Body": {
       "name": "Body",
       "label": "Body",
-      "volume": 34583.324029,
-      "faces": 399,
+      "volume": 31328.573548,
+      "faces": 422,
       "solids": 1,
       "valid": true,
       "optimal_bb": [
@@ -17,10 +17,10 @@
       ]
     },
     "Bottom": {
-      "name": "Body006",
+      "name": "Bottom",
       "label": "Bottom",
-      "volume": 4332.479986,
-      "faces": 109,
+      "volume": 3793.967347,
+      "faces": 125,
       "solids": 1,
       "valid": true,
       "optimal_bb": [
@@ -28,59 +28,59 @@
         33.5,
         -11.5,
         11.5,
-        68.9,
+        89.0,
         101.5
       ]
     },
     "Plunger": {
-      "name": "Body003",
+      "name": "Plunger",
       "label": "Plunger",
-      "volume": 2481.777707,
-      "faces": 29,
+      "volume": 2630.813726,
+      "faces": 46,
       "solids": 1,
       "valid": true,
       "optimal_bb": [
-        -7.0,
-        7.0,
-        -6.9,
-        5.0,
-        -0.0,
+        -7.15,
+        7.15,
+        -7.15,
+        5.05,
+        0.0,
         40.0
       ]
     },
     "PcbStandoff": {
-      "name": "Body007",
+      "name": "PcbStandoff",
       "label": "PcbStandoff",
-      "volume": 229.103461,
-      "faces": 19,
+      "volume": 208.313981,
+      "faces": 18,
       "solids": 1,
       "valid": true,
       "optimal_bb": [
         15.745153,
         28.945153,
         0.8,
-        6.95,
+        6.75,
         91.5,
         96.8
       ]
     }
   },
   "probes": {
-    "body_front_z0_37": 15096.0225,
-    "body_cannula_zone_z0_12": 3264.8137,
+    "body_front_z0_37": 13194.2889,
+    "body_cannula_zone_z0_12": 2959.7989,
     "body_reservoir_bore_clear": 0.0,
     "body_plunger_zone_x_m7p5_7p5_y_m8_2p5_z45_79": 2419.3619,
     "body_gearbox_cavity_clear": 0.0,
     "body_display_front_z4_78": 1368.9274,
-    "body_back_logo_text_z4_78": 3003.5925,
-    "body_battery_zone_z2_87": 10497.0947,
-    "body_shield_arc_z50_75": 511.1737
+    "body_back_logo_text_z4_78": 2674.0315,
+    "body_battery_zone_z2_87": 8111.8656,
+    "body_shield_arc_z50_75": 656.3703
   },
   "steps": {
     "Body": {
       "file": "Pump-Body.step",
-      "volume": 34583.324001,
-      "faces": 399,
+      "volume": 31328.573198,
+      "faces": 422,
       "solids": 1,
       "valid": true,
       "optimal_bb": [
@@ -94,8 +94,8 @@
     },
     "Bottom": {
       "file": "Pump-Bottom.step",
-      "volume": 4332.479991,
-      "faces": 109,
+      "volume": 3793.967691,
+      "faces": 125,
       "solids": 1,
       "valid": true,
       "optimal_bb": [
@@ -103,36 +103,36 @@
         33.5,
         -11.5,
         11.5,
-        68.9,
+        89.0,
         101.5
       ]
     },
     "Plunger": {
       "file": "Pump-Plunger.step",
-      "volume": 2481.777707,
-      "faces": 29,
+      "volume": 2630.813726,
+      "faces": 46,
       "solids": 1,
       "valid": true,
       "optimal_bb": [
-        -7.0,
-        7.0,
-        -6.9,
-        5.0,
-        -0.0,
+        -7.15,
+        7.15,
+        -7.15,
+        5.05,
+        0.0,
         40.0
       ]
     },
     "PcbStandoff": {
       "file": "Pump-PcbStandoff.step",
-      "volume": 229.103461,
-      "faces": 19,
+      "volume": 208.313981,
+      "faces": 18,
       "solids": 1,
       "valid": true,
       "optimal_bb": [
         15.745153,
         28.945153,
         0.8,
-        6.95,
+        6.75,
         91.5,
         96.8
       ]

@@ -985,19 +985,28 @@ def check_functional_and_issue2_probes(doc, target_bodies, res):
             abs(pbb.XMin - (-gx)) < 0.01
             and abs(pbb.XMax - gx) < 0.01
             and abs(pbb.YMin - (-gy)) < 0.01
-            and abs(pbb.YMax - r_bear) < 0.01
+            # +Y bearing lands carry a 0.15 mm flat chord trimmed tangent to the waist radius
+            and abs(pbb.YMax - r_waist) < 0.01
             and abs(pbb.ZMin - 0.0) < 0.01
             and abs(pbb.ZMax - 40.0) < 0.01,
             f"BB={optimal_bb_list(psh)}",
         )
+        # +Y land flat: no material above the waist radius (gives TMAG5273 package clearance)
+        flat_vol = probe_box_vol(psh, -gx - 0.1, gx + 0.1, r_waist + 0.005, r_bear + 0.1, -0.5, 40.5)
+        res.check(
+            "Probe/Plunger/PlusYLandFlatClear",
+            flat_vol < 0.01,
+            f"solid_above_waist={flat_vol:.6f} mm^3 (flat at Y={r_waist:.2f}, cut={r_bear - r_waist:.2f} mm)",
+        )
         # Bearing lands solid at R = r_bear - 0.08..r_bear - 0.02 across Rear, Mid, Front
+        # (allow ~6% ring loss from the +Y flat chord)
         for lname, z0, z1 in [("Rear", 0.5, 4.0), ("Mid", 12.8, 17.8), ("Front", 27.8, 33.0)]:
             lv = probe_ring_vol(psh, 0.0, 0.0, z0, z1, r_bear - 0.08, r_bear - 0.02)
             exp_lv = math.pi * ((r_bear - 0.02)**2 - (r_bear - 0.08)**2) * (z1 - z0)
             res.check(
                 f"Probe/Plunger/BearingLand_{lname}",
-                lv >= exp_lv * 0.95,
-                f"ring_vol={lv:.3f}/{exp_lv:.3f} mm^3",
+                lv >= exp_lv * 0.90,
+                f"ring_vol={lv:.3f}/{exp_lv:.3f} mm^3 (incl. +Y flat)",
             )
         # Waists clear outside R = r_waist + 0.03
         for wname, z0, z1 in [("MagnetWaist", 5.3, 11.3), ("UpperWaist", 19.3, 26.3)]:
