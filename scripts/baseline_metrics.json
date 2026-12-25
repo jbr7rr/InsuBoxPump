@@ -19,8 +19,8 @@
     "Bottom": {
       "name": "Bottom",
       "label": "Bottom",
-      "volume": 3793.967347,
-      "faces": 125,
+      "volume": 3793.691292,
+      "faces": 128,
       "solids": 1,
       "valid": true,
       "optimal_bb": [
@@ -51,7 +51,7 @@
     "PcbStandoff": {
       "name": "PcbStandoff",
       "label": "PcbStandoff",
-      "volume": 208.313981,
+      "volume": 206.813181,
       "faces": 18,
       "solids": 1,
       "valid": true,
@@ -94,8 +94,8 @@
     },
     "Bottom": {
       "file": "Pump-Bottom.step",
-      "volume": 3793.967691,
-      "faces": 125,
+      "volume": 3793.691643,
+      "faces": 128,
       "solids": 1,
       "valid": true,
       "optimal_bb": [
@@ -124,7 +124,7 @@
     },
     "PcbStandoff": {
       "file": "Pump-PcbStandoff.step",
-      "volume": 208.313981,
+      "volume": 206.813181,
       "faces": 18,
       "solids": 1,
       "valid": true,

@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" font-family="sans-serif">
+<defs><marker id="m" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#222"/></marker></defs>
+<style>.t{font-size:16px;fill:#222}.s{font-size:14px;fill:#555}.H{font-size:22px;font-weight:700;fill:#111}.b{font-size:17px;font-weight:700;fill:#fff}.d{stroke:#222;stroke-width:1.5}.e{stroke:#888;stroke-width:1}.o{stroke:#222;stroke-width:2}.r{font-size:15px;font-weight:700;fill:#c2410c}</style>
+<rect width="1280" height="760" fill="#fff"/>
+<text x="40" y="40" class="H" text-anchor="start">Motor measurements (mm)</text>
+<text x="40" y="64" class="s" text-anchor="start">GM12-15BY 1:50, measured 2026-12-25. Front flange and screws (about 0.7 mm) are not drawn.</text>
+<text x="40" y="112" class="t" text-anchor="start">SIDE VIEW</text>
+<rect x="40" y="249" width="470" height="42" fill="#e5e7eb" class="o"/>
+<line x1="48" y1="291" x2="53" y2="249" class="e"/>
+<line x1="57" y1="291" x2="62" y2="249" class="e"/>
+<line x1="66" y1="291" x2="71" y2="249" class="e"/>
+<line x1="75" y1="291" x2="80" y2="249" class="e"/>
+<line x1="84" y1="291" x2="89" y2="249" class="e"/>
+<line x1="93" y1="291" x2="98" y2="249" class="e"/>
+<line x1="102" y1="291" x2="107" y2="249" class="e"/>
+<line x1="111" y1="291" x2="116" y2="249" class="e"/>
+<line x1="120" y1="291" x2="125" y2="249" class="e"/>
+<line x1="129" y1="291" x2="134" y2="249" class="e"/>
+<line x1="138" y1="291" x2="143" y2="249" class="e"/>
+<line x1="147" y1="291" x2="152" y2="249" class="e"/>
+<line x1="156" y1="291" x2="161" y2="249" class="e"/>
+<line x1="165" y1="291" x2="170" y2="249" class="e"/>
+<line x1="174" y1="291" x2="179" y2="249" class="e"/>
+<line x1="183" y1="291" x2="188" y2="249" class="e"/>
+<line x1="192" y1="291" x2="197" y2="249" class="e"/>
+<line x1="201" y1="291" x2="206" y2="249" class="e"/>
+<line x1="210" y1="291" x2="215" y2="249" class="e"/>
+<line x1="219" y1="291" x2="224" y2="249" class="e"/>
+<line x1="228" y1="291" x2="233" y2="249" class="e"/>
+<line x1="237" y1="291" x2="242" y2="249" class="e"/>
+<line x1="246" y1="291" x2="251" y2="249" class="e"/>
+<line x1="255" y1="291" x2="260" y2="249" class="e"/>
+<line x1="264" y1="291" x2="269" y2="249" class="e"/>
+<line x1="273" y1="291" x2="278" y2="249" class="e"/>
+<line x1="282" y1="291" x2="287" y2="249" class="e"/>
+<line x1="291" y1="291" x2="296" y2="249" class="e"/>
+<line x1="300" y1="291" x2="305" y2="249" class="e"/>
+<line x1="309" y1="291" x2="314" y2="249" class="e"/>
+<line x1="318" y1="291" x2="323" y2="249" class="e"/>
+<line x1="327" y1="291" x2="332" y2="249" class="e"/>
+<line x1="336" y1="291" x2="341" y2="249" class="e"/>
+<line x1="345" y1="291" x2="350" y2="249" class="e"/>
+<line x1="354" y1="291" x2="359" y2="249" class="e"/>
+<line x1="363" y1="291" x2="368" y2="249" class="e"/>
+<line x1="372" y1="291" x2="377" y2="249" class="e"/>
+<line x1="381" y1="291" x2="386" y2="249" class="e"/>
+<line x1="390" y1="291" x2="395" y2="249" class="e"/>
+<line x1="399" y1="291" x2="404" y2="249" class="e"/>
+<line x1="408" y1="291" x2="413" y2="249" class="e"/>
+<line x1="417" y1="291" x2="422" y2="249" class="e"/>
+<line x1="426" y1="291" x2="431" y2="249" class="e"/>
+<line x1="435" y1="291" x2="440" y2="249" class="e"/>
+<line x1="444" y1="291" x2="449" y2="249" class="e"/>
+<line x1="453" y1="291" x2="458" y2="249" class="e"/>
+<line x1="462" y1="291" x2="467" y2="249" class="e"/>
+<line x1="471" y1="291" x2="476" y2="249" class="e"/>
+<line x1="480" y1="291" x2="485" y2="249" class="e"/>
+<line x1="489" y1="291" x2="494" y2="249" class="e"/>
+<line x1="498" y1="291" x2="503" y2="249" class="e"/>
+<line x1="507" y1="291" x2="512" y2="249" class="e"/>
+<rect x="510" y="201" width="118" height="138" fill="#d6b56c" class="o"/>
+<rect x="628" y="165" width="154" height="210" fill="#cbd5e1" class="o"/>
+<rect x="782" y="235" width="20" height="70" fill="#d6b56c" class="o"/>
+<text x="275" y="238" class="t" text-anchor="middle">M3 lead screw</text>
+<text x="569" y="264" class="t" text-anchor="middle">gearbox</text>
+<text x="705" y="264" class="t" text-anchor="middle">motor</text>
+<text x="705" y="284" class="t" text-anchor="middle">body</text>
+<line x1="510" y1="201" x2="510" y2="122" class="e"/>
+<line x1="628" y1="201" x2="628" y2="122" class="e"/>
+<line x1="510" y1="130" x2="628" y2="130" class="d" marker-start="url(#m)" marker-end="url(#m)"/>
+<circle cx="569.0" cy="130" r="15" fill="#1d4ed8"/>
+<text x="569.0" y="136" class="b" text-anchor="middle">A</text>
+<line x1="628" y1="165" x2="628" y2="122" class="e"/>
+<line x1="782" y1="165" x2="782" y2="122" class="e"/>
+<line x1="628" y1="130" x2="782" y2="130" class="d" marker-start="url(#m)" marker-end="url(#m)"/>
+<circle cx="705.0" cy="130" r="15" fill="#1d4ed8"/>
+<text x="705.0" y="136" class="b" text-anchor="middle">B</text>
+<line x1="782" y1="235" x2="782" y2="177" class="e"/>
+<line x1="802" y1="235" x2="802" y2="177" class="e"/>
+<line x1="758" y1="185" x2="782" y2="185" class="d" marker-end="url(#m)"/>
+<line x1="826" y1="185" x2="802" y2="185" class="d" marker-end="url(#m)"/>
+<circle cx="842" cy="185" r="15" fill="#1d4ed8"/>
+<text x="842" y="191" class="b" text-anchor="middle">D</text>
+<line x1="40" y1="291" x2="40" y2="438" class="e"/>
+<line x1="510" y1="291" x2="510" y2="438" class="e"/>
+<line x1="40" y1="430" x2="510" y2="430" class="d" marker-start="url(#m)" marker-end="url(#m)"/>
+<circle cx="275.0" cy="430" r="15" fill="#1d4ed8"/>
+<text x="275.0" y="436" class="b" text-anchor="middle">F</text>
+<line x1="802" y1="235" x2="876" y2="235" class="e"/>
+<line x1="802" y1="305" x2="876" y2="305" class="e"/>
+<line x1="868" y1="235" x2="868" y2="305" class="d" marker-start="url(#m)" marker-end="url(#m)"/>
+<circle cx="868" cy="270.0" r="15" fill="#1d4ed8"/>
+<text x="868" y="276.0" class="b" text-anchor="middle">E</text>
+<line x1="782" y1="165" x2="933" y2="165" class="e"/>
+<line x1="782" y1="375" x2="933" y2="375" class="e"/>
+<line x1="925" y1="165" x2="925" y2="375" class="d" marker-start="url(#m)" marker-end="url(#m)"/>
+<circle cx="925" cy="270.0" r="15" fill="#1d4ed8"/>
+<text x="925" y="276.0" class="b" text-anchor="middle">C</text>
+<text x="1090" y="112" class="t" text-anchor="middle">FRONT VIEW (screw side)</text>
+<rect x="1190" y="240" width="42" height="60" fill="#94a3b8" class="o"/>
+<circle cx="1090" cy="270" r="105" fill="#cbd5e1" class="o"/>
+<rect x="1007" y="201" width="166" height="138" fill="#d6b56c" class="o"/>
+<circle cx="1090" cy="270" r="21" fill="#e5e7eb" class="o"/>
+<line x1="1007" y1="339" x2="1007" y2="438" class="e"/>
+<line x1="1173" y1="339" x2="1173" y2="438" class="e"/>
+<line x1="1007" y1="430" x2="1173" y2="430" class="d" marker-start="url(#m)" marker-end="url(#m)"/>
+<circle cx="1090.0" cy="430" r="15" fill="#1d4ed8"/>
+<text x="1090.0" y="436" class="b" text-anchor="middle">G</text>
+<line x1="1007" y1="201" x2="957" y2="201" class="e"/>
+<line x1="1007" y1="339" x2="957" y2="339" class="e"/>
+<line x1="965" y1="201" x2="965" y2="339" class="d" marker-start="url(#m)" marker-end="url(#m)"/>
+<circle cx="965" cy="270.0" r="15" fill="#1d4ed8"/>
+<text x="965" y="276.0" class="b" text-anchor="middle">H</text>
+<line x1="1195" y1="300" x2="1195" y2="408" class="e"/>
+<line x1="1232" y1="300" x2="1232" y2="408" class="e"/>
+<line x1="1195" y1="400" x2="1232" y2="400" class="d" marker-start="url(#m)" marker-end="url(#m)"/>
+<circle cx="1213.5" cy="400" r="15" fill="#1d4ed8"/>
+<text x="1213.5" y="406" class="b" text-anchor="middle">J</text>
+<text x="1215" y="185" class="s" text-anchor="middle">terminals</text>
+<line x1="1215" y1="191" x2="1215" y2="238" class="e"/>
+<circle cx="55" cy="550" r="15" fill="#1d4ed8"/>
+<text x="55" y="556" class="b" text-anchor="middle">A</text>
+<text x="82" y="555" class="t" text-anchor="start">Gearbox length</text>
+<text x="470" y="555" class="t" text-anchor="middle">8.6</text>
+<circle cx="55" cy="590" r="15" fill="#1d4ed8"/>
+<text x="55" y="596" class="b" text-anchor="middle">B</text>
+<text x="82" y="595" class="t" text-anchor="start">Motor body length (hard to reach)</text>
+<text x="470" y="595" class="t" text-anchor="middle">10.3 to 10.4</text>
+<text x="55" y="635" class="t" text-anchor="middle">A+B</text>
+<text x="82" y="635" class="t" text-anchor="start">Gearbox and motor body together</text>
+<text x="470" y="635" class="t" text-anchor="middle">19.2</text>
+<circle cx="55" cy="670" r="15" fill="#1d4ed8"/>
+<text x="55" y="676" class="b" text-anchor="middle">C</text>
+<text x="82" y="675" class="t" text-anchor="start">Motor body diameter</text>
+<text x="470" y="675" class="t" text-anchor="middle">14.8</text>
+<circle cx="55" cy="710" r="15" fill="#1d4ed8"/>
+<text x="55" y="716" class="b" text-anchor="middle">D</text>
+<text x="82" y="715" class="t" text-anchor="start">Rear bump length</text>
+<text x="470" y="715" class="t" text-anchor="middle">0.6</text>
+<circle cx="675" cy="550" r="15" fill="#1d4ed8"/>
+<text x="675" y="556" class="b" text-anchor="middle">E</text>
+<text x="702" y="555" class="t" text-anchor="start">Rear bump diameter</text>
+<text x="1090" y="555" class="t" text-anchor="middle">4.8</text>
+<circle cx="675" cy="590" r="15" fill="#1d4ed8"/>
+<text x="675" y="596" class="b" text-anchor="middle">F</text>
+<text x="702" y="595" class="t" text-anchor="start">Screw length, gearbox face to tip</text>
+<text x="1090" y="595" class="t" text-anchor="middle">33</text>
+<circle cx="675" cy="630" r="15" fill="#1d4ed8"/>
+<text x="675" y="636" class="b" text-anchor="middle">G</text>
+<text x="702" y="635" class="t" text-anchor="start">Gearbox long side</text>
+<text x="1090" y="635" class="t" text-anchor="middle">11.8</text>
+<circle cx="675" cy="670" r="15" fill="#1d4ed8"/>
+<text x="675" y="676" class="b" text-anchor="middle">H</text>
+<text x="702" y="675" class="t" text-anchor="start">Gearbox short side</text>
+<text x="1090" y="675" class="t" text-anchor="middle">9.8</text>
+<circle cx="675" cy="710" r="15" fill="#1d4ed8"/>
+<text x="675" y="716" class="b" text-anchor="middle">J</text>
+<text x="702" y="715" class="t" text-anchor="start">Terminals; C+J = 18 at the furthest point</text>
+<text x="1090" y="715" class="t" text-anchor="middle">about 3</text>
+<text x="470" y="518" class="s" text-anchor="middle">measured</text>
+<text x="1090" y="518" class="s" text-anchor="middle">measured</text>
+</svg>
